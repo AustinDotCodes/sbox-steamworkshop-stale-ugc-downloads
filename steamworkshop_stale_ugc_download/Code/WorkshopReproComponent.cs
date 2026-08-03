@@ -31,6 +31,13 @@ public sealed class WorkshopReproComponent : Component, Component.ExecuteInEdito
 
 	private static readonly List<WorkshopReproComponent> _instances = new();
 
+	/// <summary>
+	/// When true, the repro flow starts automatically as soon as the scene runs,
+	/// instead of requiring the inspector button or console command.
+	/// </summary>
+	[Property]
+	public bool AutoRunOnStart { get; set; } = true;
+
 	protected override void OnEnabled()
 	{
 		base.OnEnabled();
@@ -42,6 +49,17 @@ public sealed class WorkshopReproComponent : Component, Component.ExecuteInEdito
 	{
 		base.OnDisabled();
 		_instances.Remove( this );
+	}
+
+	protected override void OnStart()
+	{
+		base.OnStart();
+
+		if ( AutoRunOnStart )
+		{
+			Log.Info( "[WorkshopRepro] AutoRunOnStart is true - starting repro flow automatically" );
+			RunRepro();
+		}
 	}
 
 	[Button("Run Workshop Repro", "bug")]
